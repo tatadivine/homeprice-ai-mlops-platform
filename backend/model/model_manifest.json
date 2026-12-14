@@ -1,0 +1,19 @@
+{
+  "model_name": "bengaluru-home-price-linear-regression",
+  "model_version": "1.0.0",
+  "framework": "scikit-learn",
+  "framework_version": "1.6.1",
+  "estimator": "LinearRegression",
+  "target": "price",
+  "target_unit": "INR lakh",
+  "feature_count": 243,
+  "features_file": "columns.json",
+  "model_file": "banglore_home_prices_model.pickle",
+  "model_sha256": "a51eaae06eb900e633932bc9156524a750e5016c03a907dfec0f8f50fcb050cc",
+  "training_notebook": "notebooks/homePricePrediction_with_Google_Drive_export.ipynb",
+  "notes": [
+    "Original supplied model and feature order preserved.",
+    "Only deserialize pickle artifacts from trusted sources.",
+    "Unknown neighbourhoods use zero-valued one-hot location features."
+  ]
+}
