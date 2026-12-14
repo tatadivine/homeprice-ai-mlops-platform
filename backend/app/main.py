@@ -23,8 +23,12 @@ def ready():
  try:
   _,c,m=load_assets();return {"status":"ready","model_loaded":True,"feature_count":len(c),"model_name":m.get("model_name"),"model_version":m.get("model_version")}
  except Exception as e:raise HTTPException(503,detail=f"Model not ready: {e}")
-@app.get("/api/health",tags=["operations"])
-def health():return ready()
+
+@app.get("/api/health", tags=["operations"])
+@app.get("/health", tags=["operations"])
+def health():
+    return ready()
+
 @app.get("/api/model",tags=["operations"])
 def metadata():
  _,c,m=load_assets();return {"model_name":m.get("model_name"),"model_version":m.get("model_version"),"framework":m.get("framework"),"framework_version":m.get("framework_version"),"estimator":m.get("estimator"),"feature_count":len(c),"target_unit":m.get("target_unit"),"artifact_sha256":m.get("model_sha256")}
