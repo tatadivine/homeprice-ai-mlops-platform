@@ -1,21 +1,23 @@
 
-name: HomePrice AI - CI Pipeline
+name: HomePrice AI - CI/CD Pipeline
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
-    branches:
-      - main
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
   test-and-build:
-    name: Test and Build Docker Image
+    name: Test, Build and Push to Amazon ECR
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
 
     steps:
       - name: Checkout repository
@@ -36,14 +38,26 @@ jobs:
       - name: Run automated tests
         run: pytest -q
 
+      - name: Configure AWS credentials
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::229205763887:role/GitHubActions-HomePriceAI-Deploy
+          aws-region: us-east-1
+
+      - name: Login to Amazon ECR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: aws-actions/amazon-ecr-login@v2
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build Docker image
+      - name: Build and push Docker image
         uses: docker/build-push-action@v6
         with:
           context: .
           platforms: linux/amd64
-          push: false
-          tags: homeprice-ai:ci
-
+          push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          tags: |
+            229205763887.dkr.ecr.us-east-1.amazonaws.com/homeprice-ai-mlops:latest
+            229205763887.dkr.ecr.us-east-1.amazonaws.com/homeprice-ai-mlops:${{ github.sha }}
