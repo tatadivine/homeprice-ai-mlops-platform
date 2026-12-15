@@ -38,6 +38,48 @@ jobs:
       - name: Run automated tests
         run: pytest -q
 
+      # Temporary diagnostic: inspect GitHub OIDC identity claims.
+      # Never print the raw OIDC token.
+      - name: Diagnose GitHub OIDC claims
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          python - <<'PY'
+          import os
+          import json
+          import base64
+          import urllib.request
+
+          url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sts.amazonaws.com"
+
+          headers = {
+              "Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]
+          }
+
+          request = urllib.request.Request(url, headers=headers)
+
+          with urllib.request.urlopen(request) as response:
+              token = json.load(response)["value"]
+
+          payload = token.split(".")[1]
+          payload += "=" * (-len(payload) % 4)
+
+          claims = json.loads(base64.urlsafe_b64decode(payload))
+
+          safe_claims = {
+              key: claims.get(key)
+              for key in (
+                  "iss",
+                  "aud",
+                  "sub",
+                  "repository",
+                  "ref",
+                  "environment"
+              )
+          }
+
+          print(json.dumps(safe_claims, indent=2))
+          PY
+
       - name: Configure AWS credentials
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: aws-actions/configure-aws-credentials@v4
