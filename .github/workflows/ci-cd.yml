@@ -72,7 +72,6 @@ jobs:
           platforms: linux/amd64
           push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           tags: |
-            ${{ steps.login-ecr.outputs.registry }}/homeprice-ai-mlops:latest
             ${{ steps.login-ecr.outputs.registry }}/homeprice-ai-mlops:${{ github.sha }}
 
       # Capture the currently deployed task definition.
