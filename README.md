@@ -1,51 +1,91 @@
-# HomePrice AI   MLOps Portfolio Foundation
+# HomePrice AI — MLOps Platform
 
-Bengaluru home-price prediction model, its feature order and the original Google Colab notebook, and prepares the FastAPI inference service for later AWS MLOps work.
+An end-to-end machine learning application for Bengaluru house-price
+prediction, powered by FastAPI, Scikit-learn, Docker, Amazon ECR,
+Amazon ECS Fargate and GitHub Actions.
 
-## Included now
-- FastAPI inference API and browser UI.
-- Original Colab notebook and trained model artifacts.
-- Model manifest with version metadata and SHA-256 integrity check.
-- JSON structured request logs and X-Request-ID correlation.
-- Liveness/readiness, model metadata and locations endpoints.
-- Basic process-local Prometheus metrics at `/metrics`.
-- Dockerfile: Python 3.11, non-root user and health check.
-- Docker Compose: read-only root filesystem, dropped Linux capabilities and no-new-privileges.
-- API tests and scaffolding for Terraform, CI/CD, monitoring, security and recovery.
+## 1. Project Overview
 
-See `docs/IMPLEMENTATION_STATUS.md` for implemented versus planned features.
+HomePrice AI provides a web interface and REST API for estimating
+Bengaluru property prices using a trained machine learning model.
 
-## Model facts
-The supplied scikit-learn LinearRegression model expects 243 features: total_sqft, bath, bhk, then one-hot neighbourhood columns. The notebook groups low-frequency neighbourhoods into `other` and removes that dummy column. Target values are Indian lakh rupees. The raw CSV was not uploaded; inference works from the trained model. Unknown locations map to all-zero location features, so select a known neighbourhood. This is a learning/portfolio estimate, not a formal property valuation. Pickle can execute code when loaded; only use trusted artifacts. The checksum detects changes, not malicious provenance.
+The platform includes:
 
-## Local macOS run
-Python 3.11 is recommended for scikit-learn 1.6.1. From the extracted project root:
+- FastAPI inference backend.
+- Browser-based frontend.
+- Trained Scikit-learn model.
+- Model metadata and SHA-256 integrity verification.
+- Docker containerization.
+- Automated API tests.
+- GitHub Actions CI/CD.
+- Amazon ECR image registry.
+- Amazon ECS Fargate deployment.
+- Application Load Balancer integration.
+- Health and readiness endpoints.
+- Structured request logging.
+- Basic Prometheus metrics.
 
-```bash
-python3.11 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-pip install -r backend/requirements.txt
-cp .env.example .env
-uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
-```
+## 2. Technology Stack
 
-UI: http://127.0.0.1:8000    API docs: http://127.0.0.1:8000/docs
+| Component | Technology |
+|---|---|
+| Backend | Python 3.11, FastAPI |
+| Machine Learning | Scikit-learn |
+| Frontend | HTML, CSS, JavaScript |
+| Containerization | Docker |
+| Container Registry | Amazon ECR |
+| Container Orchestration | Amazon ECS Fargate |
+| Cloud Provider | AWS |
+| CI/CD | GitHub Actions |
+| Authentication | GitHub OIDC |
+| Logging | AWS CloudWatch |
+| Testing | Pytest |
 
-Operational endpoints: `/api/health/live`, `/api/health/ready`, `/api/model`, `/api/locations`, `/api/predict`, `/metrics`. Run tests with `pytest -q`.
+## 3. Project Structure
 
-## Docker run
-Install and start Docker Desktop, then run from the project root:
-
-```bash
-cp .env.example .env
-docker compose build
-docker compose up
-```
-
-Open http://localhost:8000. Stop with Ctrl+C; `docker compose down` removes the container.
-
-## Roadmap
-1. Validate local app and Docker. 2. Terraform VPC/network/ECR/S3/RDS/ECS. 3. Dev/staging/production and remote state. 4. ECS Fargate behind ALB. 5. GitHub Actions test/build/scan/push/deploy/rollback. 6. CloudWatch logs/dashboards/alarms. 7. IAM, Secrets Manager, KMS and image scanning. 8. Artifact/database backup and recovery test. 9. AWS Budgets and cost controls. These AWS capabilities are not provisioned in this release.
-
-Never commit `.env`, AWS credentials, Terraform state or secrets. Use GitHub OIDC for future AWS deployment rather than long-lived keys. Restrict CORS before public deployment.
+```text
+homeprice-ai-mlops-platform/
+│
+├── .github/
+│   └── workflows/
+│       └── ci-cd.yml
+│
+├── backend/
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── config.py
+│   │   ├── model_service.py
+│   │   ├── schemas.py
+│   │   └── observability.py
+│   │
+│   ├── model/
+│   │   ├── banglore_home_prices_model.pickle
+│   │   ├── columns.json
+│   │   └── model_manifest.json
+│   │
+│   ├── requirements.txt
+│   └── run.sh
+│
+├── ecs/
+│   └── task-definition.json
+│
+├── frontend/
+│   ├── index.html
+│   ├── styles.css
+│   └── app.js
+│
+├── tests/
+│   ├── conftest.py
+│   └── test_api.py
+│
+├── docs/
+│   └── IMPLEMENTATION_STATUS.md
+│
+├── notebooks/
+│   └── homePricePrediction_with_Google_Drive_export.ipynb
+│
+├── Dockerfile
+├── docker-compose.yml
+├── .dockerignore
+├── .env.example
+└── README.md
